@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+  orderservice:
+    build:
+      context: .
+      dockerfile: OrderService/Dockerfile
+    container_name: orderservice
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://0.0.0.0:8080
+      - RABBITMQ__HOST=rabbitmq
+    depends_on:
+      - rabbitmq
+    ports:
+      - "5000:8080"
+
+  billingservice:
+    build:
+      context: .
+      dockerfile: BillingService/Dockerfile
+    container_name: billingservice
+    environment:
+      - RABBITMQ__HOST=rabbitmq
+    depends_on:
+      - rabbitmq
+
+  shippingservice:
+    build:
+      context: .
+      dockerfile: ShippingService/Dockerfile
+    container_name: shippingservice
+    environment:
+      - RABBITMQ__HOST=rabbitmq
+    depends_on:
+      - rabbitmq

@@ -1,0 +1,420 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Order Processing Dashboard</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --bg-soft: #111827;
+            --card-bg: #1f2937;
+            --accent: #3b82f6;
+            --accent-soft: rgba(59,130,246,0.2);
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #eab308;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, sans-serif;
+            background: radial-gradient(circle at top, #1f2937, #020617);
+            color: var(--text);
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px 16px 40px;
+        }
+        h1 { font-size: 28px; margin-bottom: 8px; }
+        .subtitle { color: var(--muted); font-size: 14px; }
+
+        /* Tabs */
+        .tabs {
+            margin-top: 24px;
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid #1f2937;
+        }
+        .tab-btn {
+            padding: 8px 14px;
+            border-radius: 999px 999px 0 0;
+            border: 1px solid transparent;
+            border-bottom: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .tab-btn.active {
+            background: var(--card-bg);
+            color: var(--text);
+            border-color: #374151;
+            border-bottom-color: var(--card-bg);
+        }
+
+        .tab-content {
+            margin-top: 0;
+            padding: 16px;
+            background: var(--card-bg);
+            border-radius: 0 16px 16px 16px;
+            border: 1px solid #374151;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* Form & buttons */
+        .grid { display: grid; gap: 16px; }
+        @media (min-width: 800px) {
+            .grid-cols-2 { grid-template-columns: 1.1fr 2fr; }
+        }
+
+        .card {
+            background: #111827;
+            border-radius: 16px;
+            border: 1px solid #1f2937;
+            padding: 16px;
+        }
+
+        label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+        input {
+            width: 100%; padding: 8px 10px; border-radius: 8px;
+            border: 1px solid #374151; background: #020617; color: var(--text);
+            font-size: 14px;
+        }
+        input:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+
+        .btn-primary {
+            margin-top: 8px; width: 100%; padding: 9px 12px;
+            border-radius: 999px; border: none;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: white; font-weight: 500; font-size: 14px; cursor: pointer;
+        }
+        .btn-primary:hover { opacity: 0.95; }
+
+        .btn-secondary {
+            padding: 7px 12px; border-radius: 999px; border: 1px solid #374151;
+            background: #020617; color: var(--muted); font-size: 13px; cursor: pointer;
+        }
+        .btn-secondary:hover { border-color: var(--accent); color: var(--text); }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 8px 10px; border-bottom: 1px solid #111827; vertical-align: top; }
+        th { text-align: left; color: var(--muted); font-weight: 500; background: #020617; }
+
+        tr:nth-child(even) td { background: rgba(15,23,42,0.7); }
+        tr:nth-child(odd) td { background: rgba(15,23,42,0.4); }
+
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 3px 9px; border-radius: 999px;
+            font-size: 11px; font-weight: 500;
+        }
+        .status-Created { background: rgba(148,163,184,0.15); color: var(--muted); }
+        .status-Paid { background: rgba(34,197,94,0.12); color: var(--success); }
+        .status-Shipped { background: rgba(59,130,246,0.15); color: var(--accent); }
+        .status-PaymentFailed { background: rgba(239,68,68,0.12); color: var(--danger); }
+
+        .tag {
+            display:inline-flex; align-items:center;
+            padding:2px 8px; border-radius:999px;
+            background:#020617; color:var(--muted);
+            font-size:11px;
+        }
+
+        /* Monitoring cards */
+        .stats-grid { display: grid; gap: 12px; }
+        @media (min-width: 700px) {
+            .stats-grid { grid-template-columns: repeat(4,1fr); }
+        }
+        .stat-card {
+            background:#020617; border-radius:14px;
+            border:1px solid #1f2937; padding:12px;
+        }
+        .stat-label { font-size: 11px; color: var(--muted); }
+        .stat-value { margin-top:4px; font-size:20px; font-weight:600; }
+        .stat-sub { margin-top:2px; font-size:11px; color:var(--muted); }
+
+        .progress { margin-top:8px; width:100%; height:6px;
+            border-radius:999px; background:#020617; overflow:hidden;
+            border:1px solid #1f2937;
+        }
+        .progress-inner { height:100%; background:linear-gradient(90deg,#22c55e,#3b82f6);
+            width:0%; transition:width .4s ease;
+        }
+
+        /* Logs */
+        .log-level-Info { color: var(--muted); }
+        .log-level-Error { color: var(--danger); }
+        .log-level-Warning { color: var(--warning); }
+
+        .small { font-size: 12px; color: var(--muted); }
+        .log-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>Order Processing Dashboard</h1>
+    <div class="subtitle">Оркестрация заказов через RabbitMQ, Outbox/Inbox, Billing и Shipping с логикой оплаты</div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="orders">Orders</button>
+        <button class="tab-btn" data-tab="monitoring">Monitoring</button>
+        <button class="tab-btn" data-tab="logs">Logs</button>
+    </div>
+
+    <div class="tab-content">
+
+        <!-- ORDERS -->
+        <div class="tab-panel active" id="tab-orders">
+            <div class="grid grid-cols-2">
+                <div class="card">
+                    <h3 style="margin-top:0;">Create order</h3>
+
+                    <label>Email</label>
+                    <input type="email" id="email" placeholder="customer@example.com">
+
+                    <label>Amount</label>
+                    <input type="number" id="amount" value="100" min="1">
+
+                    <button class="btn-primary" onclick="createOrder()">Create order</button>
+                    <div class="small" style="margin-top:8px;">
+                        Статусы: Created → Paid / PaymentFailed → Shipped (только для успешно оплаченных).
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="margin:0;">Active orders</h3>
+                        <button class="btn-secondary" onclick="loadOrders()">🔄 Refresh</button>
+                    </div>
+
+                    <div style="max-height:260px; overflow:auto; margin-top:8px; border-radius:12px; border:1px solid #1f2937;">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Email</th>
+                                <th>Amount</th>
+                                <th>Status / Payment</th>
+                                <th>Updated</th>
+                            </tr>
+                            </thead>
+                            <tbody id="ordersBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MONITORING -->
+        <div class="tab-panel" id="tab-monitoring">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <h3 style="margin:0;">Overview</h3>
+                        <div class="small">Статистика заказов и выполнения</div>
+                    </div>
+                    <button class="btn-secondary" onclick="loadStats()">🔄 Refresh</button>
+                </div>
+
+                <div class="stats-grid" style="margin-top:12px;">
+                    <div class="stat-card">
+                        <div class="stat-label">Total</div>
+                        <div class="stat-value" id="stat-total">0</div>
+                        <div class="stat-sub">Все заказы</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Created</div>
+                        <div class="stat-value" id="stat-created">0</div>
+                        <div class="stat-sub">Ожидают оплаты</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Paid</div>
+                        <div class="stat-value" id="stat-paid">0</div>
+                        <div class="stat-sub">Оплачены</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Shipped</div>
+                        <div class="stat-value" id="stat-shipped">0</div>
+                        <div class="stat-sub">Отгружены</div>
+                    </div>
+                </div>
+
+                <div style="margin-top:12px;" class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Payment failed</div>
+                        <div class="stat-value" id="stat-payment-failed">0</div>
+                        <div class="stat-sub">Неуспешные оплаты</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Failure rate</div>
+                        <div class="stat-value" id="stat-failure-rate">0%</div>
+                        <div class="stat-sub">Доля отказов от всех заказов</div>
+                    </div>
+                </div>
+
+                <div style="margin-top:16px;">
+                    <div class="stat-label">Fulfillment progress</div>
+                    <div class="progress">
+                        <div class="progress-inner" id="progress-fulfillment"></div>
+                    </div>
+                    <div class="stat-sub" id="progress-label" style="margin-top:4px;">
+                        0% заказов доставлено
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOGS -->
+        <div class="tab-panel" id="tab-logs">
+            <div class="card">
+                <div class="log-header">
+                    <div>
+                        <h3>Event logs</h3>
+                        <div class="small">Последние события OrderService / Billing / Shipping</div>
+                    </div>
+                    <button class="btn-secondary" onclick="loadLogs()">🔄 Refresh</button>
+                </div>
+
+                <div style="max-height:320px; overflow:auto; border-radius:12px; border:1px solid #1f2937;">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Source</th>
+                            <th>Level</th>
+                            <th>Message</th>
+                        </tr>
+                        </thead>
+                        <tbody id="logsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const tabs = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.tab-panel');
+
+    tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            panels.forEach(p => p.classList.remove('active'));
+
+            btn.classList.add('active');
+            document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        });
+    });
+
+    function renderStatus(status) {
+        return `<span class="status-pill status-${status}">
+        <span style="width:8px;height:8px;border-radius:999px;background:currentColor;"></span>
+        ${status}
+    </span>`;
+    }
+
+    function renderStatusWithError(order) {
+        const base = renderStatus(order.status);
+        if (order.status === "PaymentFailed" && order.paymentError) {
+            return base + `<div class="small">Reason: ${order.paymentError}</div>`;
+        }
+        return base;
+    }
+
+    async function createOrder() {
+        const email = document.getElementById('email').value;
+        const amount = Number(document.getElementById('amount').value);
+
+        if (!email) return alert("Введите email");
+        if (!amount || amount <= 0) return alert("Сумма должна быть > 0");
+
+        await fetch('/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ customerEmail: email, amount })
+        });
+
+        document.getElementById('amount').value = '100';
+        loadOrders();
+        loadStats();
+    }
+
+    async function loadOrders() {
+        const resp = await fetch('/orders');
+        const items = await resp.json();
+        const body = document.getElementById('ordersBody');
+        body.innerHTML = '';
+
+        for (const o of items) {
+            const updated = o.shippedAt || o.paidAt || o.createdAt;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+            <td><span class="small">${o.id.slice(0, 8)}...</span></td>
+            <td>${o.customerEmail}</td>
+            <td>${o.amount}</td>
+            <td>${renderStatusWithError(o)}</td>
+            <td><span class="small">
+                ${updated ? new Date(updated).toLocaleTimeString() : '-'}
+            </span></td>
+        `;
+            body.appendChild(tr);
+        }
+    }
+
+    async function loadStats() {
+        const resp = await fetch('/stats');
+        const s = await resp.json();
+
+        document.getElementById('stat-total').innerText = s.total;
+        document.getElementById('stat-created').innerText = s.created;
+        document.getElementById('stat-paid').innerText = s.paid;
+        document.getElementById('stat-shipped').innerText = s.shipped;
+
+        // поддержка нового поля paymentFailed (нужно отдать его из /stats)
+        const paymentFailed = s.paymentFailed ?? 0;
+        document.getElementById('stat-payment-failed').innerText = paymentFailed;
+
+        const failureRate = s.total > 0 ? Math.round((paymentFailed / s.total) * 100) : 0;
+        document.getElementById('stat-failure-rate').innerText = failureRate + '%';
+
+        const pct = s.total > 0 ? Math.round((s.shipped / s.total) * 100) : 0;
+        document.getElementById('progress-fulfillment').style.width = pct + '%';
+        document.getElementById('progress-label').innerText = `${pct}% заказов доставлено`;
+    }
+
+    async function loadLogs() {
+        const resp = await fetch('/logs');
+        const logs = await resp.json();
+        const body = document.getElementById('logsBody');
+        body.innerHTML = '';
+
+        for (const log of logs) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+            <td><span class="small">${new Date(log.timestamp).toLocaleTimeString()}</span></td>
+            <td><span class="tag">${log.source}</span></td>
+            <td><span class="log-level-${log.level}">${log.level}</span></td>
+            <td>${log.message}</td>
+        `;
+            body.appendChild(tr);
+        }
+    }
+
+    // автообновление
+    loadOrders();
+    loadStats();
+    loadLogs();
+    setInterval(() => { loadOrders(); loadStats(); }, 3000);
+</script>
+
+</body>
+</html>

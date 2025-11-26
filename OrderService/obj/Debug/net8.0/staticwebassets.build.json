@@ -1,0 +1,39 @@
+{
+  "Version": 1,
+  "Hash": "+SloP+F5Y0MCCC4M/qN+LjAfurxEGN3tN+gy2OM+6Xo=",
+  "Source": "OrderService",
+  "BasePath": "_content/OrderService",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "OrderService\\wwwroot",
+      "Source": "OrderService",
+      "ContentRoot": "C:\\Users\\Findoflad\\source\\repos\\MicroservicesDemo\\OrderService\\wwwroot\\",
+      "BasePath": "_content/OrderService",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "C:\\Users\\Findoflad\\source\\repos\\MicroservicesDemo\\OrderService\\wwwroot\\dashboard.html",
+      "SourceId": "OrderService",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\Findoflad\\source\\repos\\MicroservicesDemo\\OrderService\\wwwroot\\",
+      "BasePath": "_content/OrderService",
+      "RelativePath": "dashboard.html",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\dashboard.html"
+    }
+  ]
+}
